@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>КейсДроп — симулятор кейсів</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#12151c;--p:#1b202b;--l:#2e3647;--t:#e9edf5;--m:#98a3b8;--a:#ffb224;--g:#7ee08a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 520px at 50% -120px,#2b3658,transparent) var(--bg);color:var(--t);font:15px 'Exo 2',system-ui,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#12151cf2;border-bottom:1px solid var(--l)}
+.logo{font-weight:800;font-size:24px;color:var(--a);margin-right:10px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+button,input,select{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:8px;padding:8px 13px}
+button{cursor:pointer;font-weight:600}
+button:hover:not(:disabled){border-color:var(--a)}
+button:disabled{opacity:.4;cursor:default}
+.on,.go{background:var(--a);color:#17110a;border-color:var(--a)}
+.go{font-weight:800;font-size:18px;padding:12px 36px}
+.go:hover:not(:disabled){box-shadow:0 0 24px #ffb22480}
+#bal{margin-left:auto;font-weight:800;font-size:21px;color:var(--g)}
+main{max-width:1240px;margin:auto;padding:16px;min-height:80vh}
+h2{margin:18px 0 10px;font-size:20px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.bar h2{margin:0 8px 0 0}
+.mid{justify-content:center;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.card{position:relative;min-width:0;text-align:center;padding:8px;border:1px solid var(--l);border-bottom:3px solid var(--c);border-radius:12px;background:linear-gradient(var(--p) 40%,color-mix(in srgb,var(--c) 30%,var(--p)));transition:transform .15s,box-shadow .15s}
+.card[onclick]{cursor:pointer}
+.card[onclick]:hover{transform:translateY(-3px);box-shadow:0 8px 22px color-mix(in srgb,var(--c) 35%,transparent)}
+.card img{width:100%;height:100px;object-fit:contain;filter:drop-shadow(0 6px 6px #0008)}
+.card small,.card b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.card small{color:var(--m);font-size:12px}
+.card b{font-size:13px}
+.card i{font-style:normal;font-weight:600;color:var(--g)}
+.sel{outline:3px solid var(--a)}
+.roll{position:relative;overflow:hidden;padding:14px 0;border:1px solid var(--l);border-radius:16px;background:#0c0f15}
+.strip{display:flex;gap:8px;width:max-content}
+.strip .card{width:160px;flex:none}
+.idle{width:100%;justify-content:center}
+.idle img{height:170px;max-width:90%;object-fit:contain}
+.live:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:3px;background:var(--a);box-shadow:0 0 16px var(--a)}
+.star{display:block;font-size:66px;line-height:100px;color:#e4ae39}
+dialog{margin:auto;width:min(780px,94vw);max-height:90vh;padding:20px;text-align:center;color:var(--t);background:var(--p);border:1px solid var(--a);border-radius:18px;box-shadow:0 0 60px #ffb22440}
+dialog::backdrop{background:#000c}
+dialog .card{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.one{display:block;max-width:320px;margin:auto}
+.one img{height:190px}
+.up{display:grid;grid-template-columns:1fr 290px 1fr;gap:16px}
+.list{max-height:62vh;overflow:auto;padding:4px;align-content:start;grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}
+.up input{width:100%;margin-bottom:8px}
+.gauge{position:relative;width:260px;height:260px;margin:20px auto;border-radius:50%;background:conic-gradient(var(--a) calc(var(--ch,0)*1turn),var(--l) 0)}
+.gauge:before{content:'';position:absolute;inset:20px;border-radius:50%;background:var(--bg)}
+.gauge span{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:800}
+.needle{position:absolute;inset:0;z-index:1;transition:transform 5s cubic-bezier(.12,.7,.1,1)}
+.needle:after{content:'';position:absolute;left:calc(50% - 16px);top:-18px;width:32px;height:56px;background:linear-gradient(#fff,#5ee7ff);clip-path:polygon(50% 100%,0 0,50% 24%,100% 0)}.needle{filter:drop-shadow(0 0 8px #5ee7ff)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;background:var(--a);color:#17110a;font-weight:800;padding:12px 20px;border-radius:10px;width:max-content;max-width:92vw}
+.duel{display:grid;grid-template-columns:1fr 290px 1fr;gap:14px;align-items:center;text-align:center;padding:16px;border:1px solid var(--l);border-radius:20px;background:radial-gradient(circle,#27314a,#0d1017)}
+.duel .card,.slot{max-width:240px;margin:auto}
+.slot{padding:60px 12px;color:var(--m);border:2px dashed var(--l);border-radius:14px}
+.duel.win{border-color:#4ade80;box-shadow:0 0 50px #4ade8066}.duel.lose{border-color:#f05252;box-shadow:0 0 50px #f0525266}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}.chips button{border-radius:20px;min-width:64px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two input{width:100%;margin-bottom:8px}
+.card .stk{display:flex;justify-content:center;margin-top:-20px}.card .stk img{width:20%;height:30px}
+@media(max-width:820px){.duel,.two{grid-template-columns:1fr}}
+#auth{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:16px;background:radial-gradient(circle,#2b3658,#0a0c11)}
+#auth[hidden]{display:none}
+#auth div{display:grid;gap:10px;width:min(360px,100%);padding:26px;text-align:center;background:var(--p);border:1px solid var(--a);border-radius:18px}
+body:before{content:'';position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(35% 30% at 25% 25%,#7c5cff55,transparent),radial-gradient(30% 35% at 75% 35%,#2ee6c844,transparent),radial-gradient(40% 30% at 50% 80%,#3b82f655,transparent),radial-gradient(10% 12% at 78% 22%,#e6eeff77,transparent);animation:moon 14s ease-in-out infinite alternate}
+@keyframes moon{50%{transform:translate(5%,-4%) rotate(8deg) scale(1.1)}to{transform:translate(-5%,4%) rotate(-8deg)}}
+.logo,h2{background:linear-gradient(90deg,#fff,#8fe3ff,#c4a6ff,#fff);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:300%}}
+header{background:#12151ccc;backdrop-filter:blur(12px)}
+.multi .strip{margin-bottom:6px}.multi .strip .card{width:120px;padding:4px}.multi .card img{height:46px}.multi .card small{display:none}.multi .star{font-size:30px;line-height:46px}
+.xp{height:16px;border-radius:9px;background:var(--l);overflow:hidden}.xp i{display:block;height:100%;background:linear-gradient(90deg,#7c5cff,#5ee7ff)}
+.tiers{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.done{opacity:.45}.card .big{font-size:22px}
+.qc b,.qc small{white-space:normal}
+.table{display:grid;grid-template-columns:repeat(4,minmax(0,170px));justify-content:center;gap:16px;margin:20px 0;perspective:1200px}
+.flip{height:230px;cursor:pointer}.inner{position:relative;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.35,.5,1)}
+.flip:hover .inner{transform:translateY(-8px) rotateY(14deg)}.flip.open .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:grid;place-items:center;align-content:center;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{border:2px solid #8fe3ff;background:radial-gradient(circle at 50% 40%,#7c5cffaa,transparent 60%),repeating-linear-gradient(45deg,#171d45 0 8px,#20285c 8px 16px)}
+.back span{font-size:70px;color:#eef3ff;text-shadow:0 0 28px #8fe3ff}
+.front{transform:rotateY(180deg)}.front .card{width:100%;height:100%}.flip.dim{opacity:.45}.flip.mine .card{box-shadow:0 0 34px var(--c)}
+@media(max-width:700px){.table{grid-template-columns:repeat(2,minmax(0,160px))}}
+.track{position:relative;display:flex;gap:20px;overflow-x:auto;padding:30px 6px 18px}
+.tier{position:relative;flex:none;width:150px;text-align:center;padding:22px 10px 12px;border:1px solid var(--l);border-radius:20px;background:linear-gradient(#242d44,#141925)}
+.tier:after{content:'';position:absolute;top:50%;left:100%;width:21px;height:4px;background:var(--l)}
+.tier.got{border-color:#4ade80}.tier.got:after{background:#4ade80}.tier.epic{border-color:#e4ae39;background:linear-gradient(#57430f,#17130c)}
+.tier.now{border-color:#5ee7ff;box-shadow:0 0 28px #5ee7ff99;transform:translateY(-8px)}
+.lv{position:absolute;top:-17px;left:calc(50% - 18px);width:36px;line-height:36px;border-radius:50%;font-weight:800;color:#0b0e14;background:linear-gradient(135deg,#a58bff,#5ee7ff)}
+.ico{font-size:46px;line-height:64px;filter:drop-shadow(0 0 12px #ffffff77)}
+.tier b,.tier small{display:block}.tier b{color:var(--g);font-size:17px}.tier small{color:var(--m);min-height:20px}
+.card.deck{border-width:2px;padding:16px 8px;border-radius:18px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 45%,var(--p)),var(--p));box-shadow:0 0 18px color-mix(in srgb,var(--c) 30%,transparent)}
+.box{border:1px solid var(--l);border-radius:16px;padding:14px;background:#161b27cc;text-align:center}.code{font-size:32px;letter-spacing:6px;color:var(--a)}
+footer{text-align:center;color:var(--m);font-size:12px;padding:20px}
+@media(max-width:820px){.up{grid-template-columns:1fr}.list{max-height:300px}header{position:static}}
+</style>
+</head>
+<body>
+<header><span class="logo">КейсДроп</span>
+<nav><button data-v="cases">Кейси</button><button data-v="souv">Сувенірні</button><button data-v="up">Апгрейдер</button><button data-v="cards">Карти</button><button data-v="inv">Інвентар</button><button data-v="all">Усі скіни</button><button data-v="trade">Трейди</button><button data-v="pass">Пасс</button><button data-v="prof">Профіль і коди</button></nav>
+<span id="bal"></span><button onclick="fast^=1;this.classList.toggle('on')">⚡ Швидко</button><button id="me" onclick="account()">👤</button></header>
+<main><h2>Завантажую скіни та кейси…</h2></main>
+<div id="auth" hidden><div><span class="logo">КейсДроп</span><input id="an" placeholder="Ім’я" maxlength="20" autocomplete="username"><input id="ap" type="password" placeholder="Пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter')login(false)"><button class="go" onclick="login(false)">Увійти</button><button onclick="login(true)">Створити акаунт</button><small id="ae"></small></div></div>
+<dialog id="dlg"></dialog><div id="toast" hidden></div>
+<footer>Фанатський симулятор. Гроші та скіни віртуальні, ціни ігрові. Не пов’язаний з Valve.</footer>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const API='https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/';
+const COL=['#b0c3d9','#5e98d9','#4b69ff','#8847ff','#d32ce6','#eb4b4b','#e4ae39'];
+const W=[3125,625,125,25,5,1,.4];
+const WEAR=[['FN',.07,1.8],['MW',.15,1.25],['FT',.38,1],['WW',.45,.85],['BS',1,.75]];
+const BOOST=[[/Dragon Lore|Wild Lotus/,45],[/Gungnir|The Prince/,25],[/Medusa|Fire Serpent/,12],[/Pandora|Vice/,5],[/Fade|Doppler|Case Hardened|Crimson Web/,2],[/Butterfly|Karambit/,3],[/M9 Bayonet/,2],[/^AWP|^AK-47/,1.8]];
+const $=s=>document.querySelector(s),M=$('main'),D=$('#dlg');
+const fresh=()=>({bal:100,inv:[],n:0,seq:0,w:0,l:0,cs:0,max:100,got:{},codes:{},pts:0,lvl:0,q:{},pm:0,pl:0,um:0,ul:0,d:{},st:0,cd:0,qc:{},p5:0,mail:'',v:2,rig:-1,aid:'',kd:'',tr:0,bc:0,rb:0});
+let S=fresh(),user=null;
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+if(ls('kd_wipe')!=='1'){try{Object.keys(localStorage).filter(k=>k.startsWith('kd_')||k==='keisdrop').forEach(k=>localStorage.removeItem(k))}catch{}ls('kd_wipe','1')}
+let skins,sorted,byId={},cases=[],view,cur,qty=1,busy=false,srt=0,picked=new Set,target=null,q='',aq='',ar='',lim=60,ac;
+const money=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const save=()=>{S.max=Math.max(S.max,S.bal);for(const i of S.inv){const x=byId[i.id];if(x&&!x.solo&&!x.craft)S.got[i.id]=1}if(user)ls('kd_save_'+user,JSON.stringify(S));$('#bal').textContent=money(S.bal);pots()};
+const wear=f=>WEAR.find(w=>f<=w[1])||WEAR[4];
+function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0)/4294967296}
+function base(s){
+ let p=s.knife?180:[.03,.1,.4,2,10,45,2500][COL.indexOf(s.rarity.color)]||1;
+ p*=.6+hash(s.id)**3*3;
+ for(const[re,m]of BOOST)if(re.test(s.name))p*=m;
+ return +p.toFixed(2)}
+function msg(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(msg.t);msg.t=setTimeout(()=>e.hidden=true,2600)}
+function beep(f,d=.04,at=0){try{ac=ac||new AudioContext;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;g.gain.value=.04;o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}}
+const card=(img,name,sub,color,price,attr='',cls='',stk='')=>`<div class="card ${cls}" style="--c:${color}" ${attr}><img loading="lazy" src="${img}" alt="">${stk}<small>${sub}</small><b>${name}</b>${price!=null?`<i>${money(price)}</i>`:''}</div>`;
+function sc(s,price,extra='',attr='',cls=''){const[a,b]=s.name.split(' | ');return card(s.image,b||'Vanilla',extra+a,s.knife?'#e4ae39':s.rarity.color,price,attr,cls)}
+function ic(it,attr='',cls=''){const s=byId[it.id];if(!s)return'';const[a,b]=s.name.split(' | ');return card(s.image,b||'Vanilla',`${it.st?'StatTrak ':''}${it.sv?'Souvenir ':''}${a}${it.w?` (${it.w})`:''}`,s.knife?'#e4ae39':s.rarity.color,it.p,attr,cls,s.stk||'')}
+let V=[],fast=0,exact=0,rot=0,tlim=60;
+const rnd=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+const KATO={Titan:75000,iBUYPOWER:60000,'Reason Gaming':40000,'Vox Eminor':30000,'LGB eSports':25000,Fnatic:20000};
+const CRAFT=[['AK-47 | Wild Lotus','5× Titan Holo',390000,'Titan',5],['M4A4 | Howl','4× iBP Holo',180000,'iBUYPOWER',4],['★ Karambit | Case Hardened','Blue Gem',250000],['AK-47 | Case Hardened','Blue Gem',150000],['AWP | Dragon Lore','Souvenir колекційний',100000]];
+let decks=[],dk=0;
+function balance(c,items,n=0,f=.3){const P=c.price;
+ const side=(a,goal)=>{let lo=-8,hi=8,w=[],t=1,m=0;for(let i=0;i<28&&a.length;i++){const k=(lo+hi)/2;t=0;m=0;w=a.map(v=>(Math.max(v.p,.01)/P)**k);for(let j=0;j<a.length;j++){t+=w[j];m+=w[j]*a[j].p}m/=t;m<goal?lo=k:hi=k}return{w:w.map(x=>x/t),m}};
+ let l=items.filter(v=>v.p<P&&v.p>=P*f);if(!l.length)l=items.filter(v=>v.p<P);
+ const h=items.filter(v=>v.p>=P),L=side(l,P*.65),H=side(h,P*1.35),q=!h.length?0:!l.length?1:Math.min(.5,(P-L.m)/(H.m-L.m));
+ if(q<.48&&h.length&&l.length&&n<8){c.price=+((L.m+H.m)/2).toFixed(2);return balance(c,items,n+1,f)}
+ c.items=[...l,...h];c.ws=[...L.w.map(x=>x*(1-q)),...H.w.map(x=>x*q)];c.cum=0}
+function more(ex){
+ for(const x of ex.flat()){if(!x.image)continue;
+  const c=x.rarity?.color||'#4b69ff',[a,...b]=x.name.split(' | ');
+  let p=(x.id.startsWith('agent')?4:.3)*4**Math.max(0,COL.indexOf(c)-2)*(.6+hash(x.id)*1.4);
+  if(a==='Sticker'&&x.name.includes('Katowice 2014'))p=/\(Holo\)/.test(x.name)?KATO[b[0].replace(/ \(.*/,'')]||15000:900+hash(x.id)*4000;
+  const o={id:x.id,name:b.length?a+' | '+b.join(', '):a,image:x.image,rarity:{color:c},p:+p.toFixed(2),solo:1};byId[o.id]=o;sorted.push(o)}
+ sorted.sort((a,b)=>a.p-b.p);
+ const WR=[0,.07,.15,.38,.45,1];
+ for(const s of sorted){
+  if(s.solo){V.push({id:s.id,w:'',f:0,p:s.p});continue}
+  const lo=s.min_float??0,hi=s.max_float??1;
+  WEAR.forEach(([w,,m],i)=>{if(lo>=WR[i+1]||hi<=WR[i])return;
+   const j=.93+hash(s.id+w)*.14,add=(st,sv,k)=>V.push({id:s.id,w,st,sv,f:Math.max(lo,WR[i])+.001,p:+(s.p*m*j*k).toFixed(2)});
+   add(0,0,1);if(s.stattrak)add(1,0,1.8);if(s.souvenir)add(0,1,2)})}
+ CRAFT.forEach(([n,label,p,team,cnt],i)=>{const k=sorted.find(x=>x.name===n);if(!k)return;
+  const t=team&&sorted.find(x=>x.name===`Sticker | ${team} (Holo), Katowice 2014`);
+  byId['craft'+i]={id:'craft'+i,name:n+' '+label,image:k.image,knife:k.knife,rarity:{color:'#e4ae39'},p,craft:1,stk:t?`<div class="stk">${`<img src="${t.image}" alt="">`.repeat(cnt)}</div>`:''};
+  V.push({id:'craft'+i,w:'FN',f:.01,p})});
+ V.sort((a,b)=>a.p-b.p);
+ const must=V.filter(v=>byId[v.id].craft||byId[v.id].name==='Sticker | Titan (Holo), Katowice 2014');
+ [['Мільйонер',1000],['Лігво дракона',2500],['Колекціонер',5000],['Katowice 2014',10000],['Еліта',20000],['Легенда',50000]].forEach(([n,P],j)=>premium('p'+j,n,P,V.filter(v=>v.p>=P*.1&&v.p<=P*12&&(j!==3||byId[v.id].name.includes('Katowice 2014'))),j===5?must:[]));
+ [['Стартовий VIP',500,/./],['Ножі та рукавиці',750,/★/],['AWP Імперія',1500,/AWP/],['AK Легенди',2000,/AK-47/],['Доплер і Fade',3000,/Doppler|Fade/],['Наклейковий',7500,/Sticker/],['Місячне сяйво',15000,/./],['Король',30000,/./],['Бог дропу',100000,/./]].forEach(([n,P,re],j)=>premium('m'+j,n,P,V.filter(v=>v.p>=P*.05&&v.p<=P*12&&re.test(byId[v.id].name)),[]));
+ const Vm={};for(const v of V)(Vm[v.id]=Vm[v.id]||[]).push(v);
+ for(const c of cases){const it=c.items||c.g.flatMap(g=>g.a).flatMap(x=>(Vm[x.id]||[]).filter(v=>c.type==='s'?v.sv||!x.souvenir:!v.sv)),top=it.reduce((a,v)=>Math.max(a,v.p),0),up=(c.type==='c'||c.price<=25)&&top>=200;if(up)c.price=Math.min(Math.round(100+c.price*6),Math.round(top/2));balance(c,it,0,up?.03:.3)}
+ cases=cases.filter(c=>c.items.length);
+ decks=[['Пістолети',100,/^(Desert Eagle|USP-S|Glock-18|P250|Five-SeveN|Tec-9)/],['Старт',250],['Рукавиці',300,/★.*(Gloves|Wraps)/],['Класика',500],['AK-47',750,/^AK-47/],['M4',1000,/^M4A/],['AWP',1500,/^AWP/],['Колекціонер',1500],['Ножі',2000,/★(?!.*(Gloves|Wraps))/],['Елітні',5000],['Dragon Lore',7500,/Dragon Lore/],['Магнат',10000],['Katowice 2014',15000,/Katowice 2014/],['Імператор',25000],['Легенда',50000]].map(([name,price,re])=>{const c={name,price},it=V.filter(v=>v.p>=price*.1&&v.p<=price*12&&(!re||re.test(byId[v.id].name)));if(it.length&&!it.some(v=>v.p<price))c.price=it[it.length>>1].p;balance(c,it);c.img=byId[c.items[c.items.length-1]?.id]?.image;return c}).filter(c=>c.items.length);
+ const used=new Set,bi=[1000,1500,2500,5000,50000].map(t=>{const v=V.filter(x=>!used.has(x.id)).reduce((a,x)=>Math.abs(x.p-t)<Math.abs(a.p-t)?x:a);used.add(v.id);return{...v,p:t}});
+ cases.push({id:'bonus',fix:1,name:'Бонусний кейс',type:'f',price:0,items:bi,ws:[39.9,30,20,10,.1],tw:100,img:byId[bi[4].id].image});
+ const f=V.filter(v=>v.p<=5&&!byId[v.id].solo),set=new Set;
+ if(!f.length)return;
+ for(let i=0;i<24;i++){const g=f[0].p*(5/f[0].p)**(i/23);set.add(f.find(v=>v.p>=g*.999)||f[f.length-1])}
+ const items=[...set].sort((a,b)=>b.p-a.p),ws=items.map(v=>1/Math.sqrt(v.p));
+ cases.push({id:'free',name:'Безкоштовний кейс',type:'f',price:0,items,ws,tw:ws.reduce((a,b)=>a+b),img:byId[items[0].id].image})}
+function premium(id,name,P,pool,must){
+ if(!pool.length)return;
+ const set=new Set(must),lo=pool[0].p,hi=pool[pool.length-1].p;
+ for(let i=0;i<24;i++){const g=lo*(hi/lo)**(i/23);set.add(pool.find(v=>v.p>=g*.999)||pool[pool.length-1])}
+ const items=[...set].sort((a,b)=>b.p-a.p);let a=0,b=6,ws,tw;
+ for(let i=0;i<40;i++){const k=(a+b)/2;ws=items.map(v=>v.p**-k);tw=ws.reduce((x,y)=>x+y,0);
+  if(items.reduce((t,v,n)=>t+v.p*ws[n],0)/tw>P*.92)a=k;else b=k}
+ cases.push({id,name,type:'p',price:P,items,ws,tw,img:byId[items[0].id].image})}
+const drops=c=>{const w=wts(c),m={};let t=0;c.items.forEach((v,i)=>{const x=m[v.id]||(m[v.id]={id:v.id,c:0,s:0});x.c+=w[i];x.s+=w[i]*v.p;t+=w[i]});return`<div class="grid">${Object.values(m).sort((a,b)=>b.s/b.c-a.s/a.c).slice(0,150).map(x=>`<div>${sc(byId[x.id],x.s/x.c)}<p class="mid">${(x.c/t*100).toFixed(3)}%</p></div>`).join('')}</div>`};
+const pl=()=>`<h2>Вміст і шанси</h2><p>${cur.price?`Шанс окупитися: ${share(cur)}%`:''}</p>${drops(cur)}`;
+
+function mk(id,name,img,list,rare,type){
+ const m={};for(const s of list){const r=Math.max(0,COL.indexOf(s.rarity.color));(m[r]=m[r]||[]).push(s)}
+ const g=Object.entries(m).map(([r,a])=>({w:W[r],a}));
+ if(rare.length)g.push({w:.4,a:rare,gold:1});
+ if(!g.length)return;
+ const tw=g.reduce((t,x)=>t+x.w,0),ev=g.reduce((t,x)=>t+x.w/tw*x.a.reduce((n,s)=>n+s.p,0)/x.a.length,0);
+ cases.push({id,name,img,g,tw,type,price:+Math.max(.5,ev*(type==='s'?2.2:1.1)).toFixed(2)})}
+
+function init([sk,cr,...ex]){
+ skins=sk.filter(s=>s.image&&s.rarity);
+ const byName={};
+ for(const s of skins){s.knife=/Knives|Gloves/.test(s.category?.name)||s.name[0]==='★';s.p=base(s);byId[s.id]=s;byName[s.name]=s}
+ sorted=[...skins].sort((a,b)=>a.p-b.p);
+ const cat=n=>sorted.filter(s=>s.category?.name===n),gun=n=>sorted.filter(s=>s.weapon?.name===n);
+ [['Мега кейс',sorted.filter(s=>!s.knife&&COL.indexOf(s.rarity.color)>1),sorted.filter(s=>s.knife)],['Тільки ножі',cat('Knives')],['Тільки рукавиці',cat('Gloves')],['AWP кейс',gun('AWP')],['AK-47 кейс',gun('AK-47')],['M4A4 кейс',gun('M4A4')],['Desert Eagle кейс',gun('Desert Eagle')]].forEach(([n,a,rare=[]],i)=>{if(a.length)mk('x'+i,n,a[a.length-1].image,a,rare,'x')});
+ const res=a=>(a||[]).map(x=>byId[x.id]||byName[x.name]).filter(Boolean);
+ cr.filter(c=>c.type==='Case'||/souvenir/i.test(c.type+c.name))
+  .sort((a,b)=>String(b.first_sale_date||'').localeCompare(String(a.first_sale_date||'')))
+  .forEach(c=>mk(c.id,c.name,c.image,res(c.contains),res(c.contains_rare),c.type==='Case'?'c':'s'));
+ more(ex);
+ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+ save();go('cases')}
+
+function go(v,arg){
+ if(busy||!skins)return;view=v;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ if(v==='cases')list(['f','p','x','c']);else if(v==='souv')list(['s']);else if(v==='up')upg();else if(v==='inv')inv();else if(v==='all')all();else if(v==='trade')tradev();else if(v==='cards')cardsv();else if(v==='pass')passv();else if(v==='prof')prof();else openView(arg);
+ scrollTo(0,0)}
+function list(types){const T={f:'Безкоштовні кейси',p:'Дорогі кейси',x:'Спеціальні кейси',c:'Кейси з гри',s:'Сувенірні набори'};
+ M.innerHTML=types.map(t=>`<h2>${T[t]}</h2><div class="grid">${cases.filter(c=>c.type===t).sort((a,b)=>t==='p'&&a.price-b.price).map(c=>card(c.img,c.id==='bonus'?c.name+' ×'+S.bc:c.name,t==='s'?'Набір':'Кейс','#ffb224',c.price,`tabindex="0" onclick="go('open','${c.id}')"`)).join('')}</div>`).join('')}
+function openView(id){
+ cur=cases.find(c=>c.id===id);
+ M.innerHTML=`<div class="bar"><button onclick="go('${cur.type==='s'?'souv':'cases'}')">Назад</button><h2>${cur.name}</h2></div>
+ <div class="roll" id="roll"><div class="strip idle" id="strip"><img src="${cur.img}" alt=""></div></div>
+ <div class="bar mid">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${n===qty?'on':''}" onclick="if(!busy){qty=${n};openView(cur.id)}">x${n}</button>`).join('')}<button class="go" id="ob" onclick="openIt()">${cur.id==='bonus'?`Відкрити (є ${S.bc})`:`Відкрити за ${money(cur.price*qty)}`}</button></div>
+ ${cur.items?pl():[...cur.g].reverse().map(g=>`<h2>${g.gold?'★ Ножі та рукавиці':g.a[0].rarity.name}: ${pc(g)}%</h2><div class="grid">${g.a.map(s=>sc(s,s.p)).join('')}</div>`).join('')}`}
+const luck=()=>[1,1.07,1.14,1.25][S.rb]||1;
+const wts=c=>{const k=c.fix?1:luck();return c.ws.map((w,i)=>k>1&&(c.price?c.items[i].p>=c.price:i<c.items.length/3)?w*k:w)};
+const share=c=>{let t=0,g=0;wts(c).forEach((w,i)=>{t+=w;if(c.items[i].p>=c.price)g+=w});return Math.round(g/t*100)};
+const pc=g=>{const w=wts(cur);return(w[cur.g.indexOf(g)]/w.reduce((a,b)=>a+b)*100).toFixed(2)};
+const GOLD='<div class="card" style="--c:#e4ae39"><span class="star">★</span><small>Рідкісний</small><b>Ніж або рукавиці</b></div>';
+function pick(c){const u=luck();if(!c.cum||c.u!==u){let t=0;c.cum=wts(c).map(w=>t+=w);c.u=u}const a=c.cum,x=rnd()*a[a.length-1];let l=0,h=a.length-1;while(l<h){const m=l+h>>1;a[m]>x?h=m:l=m+1}return{v:c.items[l]}}
+function roll(s,sv){const lo=s.min_float??0,f=lo+Math.random()*((s.max_float??1)-lo),[w,,m]=wear(f),st=!sv&&s.stattrak&&Math.random()<.1;return{u:++S.seq,id:s.id,f,w,st,sv,p:+(s.p*m*(st?1.8:1)*(sv?2:1)).toFixed(2)}}
+function openIt(){
+ if(busy)return;const cost=cur.price*qty;
+ if(cur.id==='bonus'){if(S.bc<qty)return msg(`Бонусних кейсів: ${S.bc}`);S.bc-=qty;$('#ob').textContent=`Відкрити (є ${S.bc})`}
+ if(S.bal<cost)return msg('Не вистачає грошей: безкоштовний кейс, промокод або продаж скінів');
+ S.bal-=cost;S.n+=qty;
+ const hits=Array.from({length:qty},()=>pick(cur)),wins=hits.map(h=>({...h.v,u:++S.seq,f:h.v.f+rnd()*.02}));
+ S.inv.unshift(...wins);save();busy=true;$('#ob').disabled=true;
+ track('open',qty);if(cur.price>=500)track('big',qty);
+ const box=$('#roll'),html=h=>cur.type==='c'&&byId[h.v.id].knife?GOLD:ic(h.v);box.className='roll live'+(qty>1?' multi':'');
+ box.innerHTML=hits.map(hit=>`<div class="strip">${Array.from({length:45},(_,i)=>html(i===38?hit:pick(cur))).join('')}</div>`).join('').replaceAll(' loading="lazy"','');
+ const step=qty>1?128:168,half=box.clientWidth/2,T=fast?1:6,gap=fast?.05:.12,list=[...box.children];void box.offsetWidth;
+ list.forEach((st,i)=>{st.style.transition=`transform ${T+i*gap}s cubic-bezier(.1,.75,.12,1)`;st.style.transform=`translateX(${-(38*step+(step-8)/2-half+(Math.random()-.5)*(step-30))}px)`});
+ let last=0;(function tick(){if(!busy||!list[0].isConnected)return;const i=(half-new DOMMatrix(getComputedStyle(list[0]).transform).m41)/step|0;if(i!==last){last=i;beep(700,.025)}requestAnimationFrame(tick)})();
+ setTimeout(()=>{busy=false;const b=$('#ob');if(b)b.disabled=false;result(wins)},(T+qty*gap)*1000+250)}
+function result(w){
+ const sum=w.reduce((a,i)=>a+i.p,0);
+ D.innerHTML=`<h2>${w.length>1?'Твій дроп':'Тобі випало'}</h2><div class="grid ${w.length===1?'one':''}">${w.map(i=>ic(i)).join('')}</div><div class="bar mid"><button class="go" onclick="D.close()">Залишити</button><button onclick="sell([${w.map(i=>i.u)}]);D.close()">Продати за ${money(sum*mul())}</button></div>`;
+ D.showModal();
+ if(w.some(i=>byId[i.id].knife||COL.indexOf(byId[i.id].rarity.color)>3))[523,659,784,1047].forEach((f,i)=>beep(f,.16,i*.12))}
+function sell(ids){const x=new Set(ids),m=mul();let n=0;S.inv=S.inv.filter(i=>{if(!x.has(i.u))return true;S.bal+=i.p*m;n++;return false});track('sell',n);if(view==='inv')inv();if(view==='up')upg()}
+
+function inv(){
+ const a=[...S.inv];if(srt)a.sort((x,y)=>y.p-x.p);
+ M.innerHTML=`<div class="bar"><h2>Інвентар: ${a.length} шт., ${money(a.reduce((t,i)=>t+i.p,0))}</h2><button onclick="srt^=1;inv()">${srt?'Спочатку дорогі':'Спочатку нові'}</button><button onclick="sell(S.inv.map(i=>i.u))">Продати все</button><button onclick="reset()">Почати заново</button></div><p>Відкрито кейсів: ${S.n}. Натисни на скін, щоб продати або покращити.</p><br><div class="grid">${a.slice(0,400).map(i=>ic(i,`tabindex="0" onclick="info(${i.u})"`)).join('')||'<p>Тут поки пусто. Відкрий перший кейс.</p>'}</div>`}
+function info(u){const i=S.inv.find(x=>x.u===u);
+ D.innerHTML=`<div class="grid one">${ic(i)}</div><p>Float: ${i.f.toFixed(6)}</p><div class="bar mid"><button class="go" onclick="sell([${u}]);D.close()">Продати за ${money(i.p*mul())}</button><button onclick="D.close();picked=new Set([${u}]);target=null;go('up')">В апгрейдер</button><button onclick="D.close()">Закрити</button></div>`;D.showModal()}
+function reset(){if(confirm('Стерти баланс та інвентар? Використані промокоди й перезарядка квестів залишаться.')){S={...fresh(),codes:S.codes,qc:S.qc,cd:S.cd,st:S.st,mail:S.mail,rig:S.rig,kd:S.kd,tr:S.tr,rb:S.rb};picked.clear();save();inv()}}
+
+const picks=()=>S.inv.filter(i=>picked.has(i.u));
+const stake=()=>picks().reduce((t,i)=>t+i.p,0);
+const chance=()=>!target||!stake()?0:Math.min(.95,(exact||stake()/target.p)*luck());
+const label=x=>(byId[x.id].name+' '+x.w+(x.st?' stattrak':'')+(x.sv?' souvenir':'')).toLowerCase();
+function upg(){
+ if(target&&target.p<=stake())target=null;
+ M.innerHTML=`<div class="duel" id="duel"><div id="from"></div><div><div class="gauge" id="gg"><div class="needle" id="nd"></div><span id="pc"></span></div><button class="go" id="ub" onclick="spin()">Покращити</button><p id="sum"></p></div><div id="tc"></div></div>
+ <div class="chips">${[1.5,2,5,10,20].map(m=>`<button onclick="auto(${m})">x${m}</button>`).join('')}</div>
+ <div class="chips">${[75,65,50,30,25,20,10,5,1].map(c=>`<button onclick="pct(${c})">${c}%</button>`).join('')}<button onclick="mystery()">🎁 Містері</button></div>
+ <div class="two"><section><h2>Твої скіни</h2><div class="grid list" id="mine"></div></section><section><h2>Цілі</h2><input placeholder="Пошук: Wild Lotus, Titan, Karambit" value="${q.replace(/"/g,'')}" oninput="q=this.value;tlim=60;targets()"><div class="grid list" id="tg"></div></section></div>`;
+ rot=0;mine();targets();gauge()}
+function mine(){$('#mine').innerHTML=[...S.inv].sort((a,b)=>b.p-a.p).slice(0,200).map(i=>ic(i,`tabindex="0" onclick="tog(${i.u})"`,picked.has(i.u)?'sel':'')).join('')||'<p>Спочатку відкрий кейс.</p>'}
+function targets(){const v=stake(),t=q.toLowerCase(),a=[];
+ for(let i=0;i<V.length&&a.length<tlim;i++)if(V[i].p>v&&(!t||label(V[i]).includes(t)))a.push(i);
+ $('#tg').innerHTML=a.map(i=>ic(V[i],`tabindex="0" onclick="aim(${i})"`,V[i]===target&&!myst?'sel':'')).join('')+'<button onclick="tlim+=60;targets()">Показати ще</button>'}
+function tog(u){if(busy)return;picked.delete(u)||picked.add(u);exact=0;if(myst){target=null;myst=false}if(target&&target.p<=stake())target=null;mine();targets();gauge()}
+function aim(i){if(busy)return;target=V[i];exact=0;myst=false;targets();gauge()}
+function near(v,g){let b=null;for(const x of V)if(x.p>v&&(!b||Math.abs(x.p-g)<Math.abs(b.p-g)))b=x;return b}
+function choose(g,k){const v=stake();if(busy)return;if(!v)return msg('Спочатку вибери свій скін');
+ const b=near(v,g(v));if(!b)return msg('Дорожчої цілі немає');
+ target=b;exact=0;myst=false;
+ if(k){const real=v/b.p;if(Math.abs(real-k)/k<.03)exact=k;else msg(`Найближчий можливий шанс: ${(real*100).toFixed(2)}%`)}
+ targets();gauge()}
+let myst=false;
+function mystery(){const v=stake();if(busy)return;if(!v)return msg('Спочатку вибери свій скін');const k=.1+rnd()*.6,a=V.filter(x=>x.p>v&&Math.abs(v/x.p-k)<.04);if(!a.length)return msg('Для такої ставки містері немає');target=a[rnd()*a.length|0];exact=0;myst=true;targets();gauge()}
+function auto(m){choose(v=>v*m)}
+function pct(c){choose(v=>v*100/c,c/100)}
+function gauge(){const c=chance(),p=picks();
+ $('#gg').style.setProperty('--ch',c);$('#pc').textContent=(c*100).toFixed(2)+'%';
+ $('#from').innerHTML=p.length?ic(p[0])+(p.length>1?`<p>і ще ${p.length-1}</p>`:''):'<div class="slot">Вибери свій скін</div>';
+ $('#tc').innerHTML=target?(myst?'<div class="slot">🎁 Містері-скін</div>':ic(target)):'<div class="slot">Вибери ціль або шанс</div>';
+ $('#sum').textContent=`${money(stake())} → ${target&&!myst?money(target.p):'?'}${S.rb?` (удача ×${luck()})`:''}`;$('#ub').disabled=!c||busy}
+function rig(){if(S.rig>0){S.rig--;return false}const b=exact||stake()/target.p;if(S.rig===0&&b>.045&&b<.055){S.rig=-1;return true}return false}
+function fair(p,v){const k=Math.round(p*20)+'_'+Math.floor(Math.log10(v+1)),d=+S.d[k]||0,won=rnd()<p*(1+d/2);S.d[k]=d+p-won;return won}
+function spin(){
+ const c=chance();if(!c||busy)return;busy=true;$('#ub').disabled=true;$('#duel').className='duel';
+ const won=rig()||fair(c,stake()),r=won?c*(.02+.96*rnd()):c+(1-c)*(.02+.96*rnd()),it={...target,u:++S.seq},d=fast?.8:5,h=myst;myst=false;
+ S.inv=S.inv.filter(i=>!picked.has(i.u));picked.clear();if(won)S.inv.unshift(it);S.cs+=c;S[won?'w':'l']++;track('up',1);if(won)track('win',1);
+ const n=$('#nd');rot=(Math.ceil(rot/360)+(fast?2:5)+r)*360;n.style.transitionDuration=d+'s';n.style.transform=`rotate(${rot}deg)`;
+ for(let i=0,at=0;i<(fast?7:26);i++){beep(500,.025,at);at+=.05+i*.012}
+ setTimeout(()=>{busy=false;target=null;exact=0;const el=$('#duel');if(el)el.classList.add(won?'win':'lose');
+  if(won)result([it]);else{msg(h?`Не пощастило. У містері був: ${byId[it.id].name}`:'Не пощастило, ставка згоріла');beep(150,.4)}
+  setTimeout(()=>{if(view==='up'&&!busy)upg()},1500)},d*1000+200)}
+
+function all(){
+ M.innerHTML=`<div class="bar"><h2>Усі предмети (${sorted.length})</h2><input placeholder="Dragon Lore, Karambit…" value="${aq.replace(/"/g,'')}" oninput="aq=this.value;lim=60;grid()"><select id="rs" onchange="ar=this.value;lim=60;grid()"><option value="">Усі рідкості</option>${['Consumer','Industrial','Mil-Spec','Restricted','Classified','Covert','Contraband'].map((n,i)=>`<option value="${COL[i]}">${n}</option>`).join('')}<option value="k">Ножі та рукавиці</option></select></div><div class="grid" id="ag"></div><div class="bar mid"><button onclick="lim+=60;grid()">Показати ще</button></div>`;
+ $('#rs').value=ar;grid()}
+function grid(){const t=aq.toLowerCase();$('#ag').innerHTML=sorted.filter(s=>(!ar||(ar==='k'?s.knife:!s.knife&&s.rarity.color===ar))&&s.name.toLowerCase().includes(t)).reverse().slice(0,lim).map(s=>sc(s,s.p)).join('')}
+
+document.onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))e.target.click()};
+save();
+// EmailJS: впиши свої ключі, щоб код приходив на пошту (у шаблоні: To = {{email}}, текст з {{code}})
+const EMAILJS={service:'',template:'',key:''};
+let pend=null,sent=0;
+const mails=()=>JSON.parse(ls('kd_mails')||'{}');
+async function sendCode(){const m=$('#em').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))return msg('Впиши правильну пошту');
+ if(Object.hasOwn(mails(),m)&&mails()[m]!==user)return msg('Ця пошта вже прив’язана до іншого акаунта');
+ if(Date.now()-sent<6e4)return msg('Новий код можна надіслати через хвилину');sent=Date.now();
+ const code=String(1e5+Math.floor(rnd()*9e5));pend={m,code,u:user,t:Date.now()+6e5,n:0};
+ if(!EMAILJS.key){D.innerHTML=`<h2>📧 Тестовий лист</h2><p>Твій код: <b>${code}</b></p><br><button onclick="D.close()">Закрити</button>`;return D.showModal()}
+ const res=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EMAILJS.service,template_id:EMAILJS.template,user_id:EMAILJS.key,template_params:{email:m,code}})}).catch(()=>null);
+ if(!res||!res.ok)sent=0;msg(res&&res.ok?'Код надіслано на пошту':'Не вдалося надіслати лист')}
+function confirmCode(){const p=pend;if(!p||p.u!==user||Date.now()>p.t||p.n>4)return msg('Надішли новий код');p.n++;if($('#vc').value.trim()!==p.code)return msg('Неправильний код');
+ const all=mails();if(Object.hasOwn(all,p.m)&&all[p.m]!==user)return msg('Ця пошта вже зайнята');all[p.m]=user;ls('kd_mails',JSON.stringify(all));S.mail=p.m;pend=null;save();prof();msg('Пошту підтверджено')}
+const CODES={keisdrop:250,free:250,'?chess?':1500,'!claude!':5000,kd2:150,ruby:150,verity:2000};
+async function promo(){const c=$('#code').value.trim().toLowerCase(),h=await sha(c);
+ if(h==='4cbe21dc2a06863ce2fbb44726410a929bb12772b63810952c121d61075e100a'){const own=ls('kd_kaba'),day=new Date().toLocaleDateString('sv');if(own&&own!==user)return msg('Цей промокод уже належить іншому акаунту');if(S.kd===day)return msg('Сьогодні вже введено, приходь завтра');ls('kd_kaba',user);S.kd=day;S.bal+=65000;save();return msg('+$65,000 на баланс')}
+ if(h==='ca482b435b4f90c71aa1a4b6d5975342560818d63149434e642b69d184566cb7'){if(S.codes.gg)return msg('Цей промокод уже використано');S.codes.gg=1;S.rig=3;save();return msg('Промокод активовано')}
+ if(!Object.hasOwn(CODES,c))return msg('Такого промокоду немає');if(S.codes[c])return msg('Цей промокод уже використано');if(c==='verity'){if(!S.mail)return msg('Спочатку підтвердь пошту');S.bc++}S.codes[c]=1;S.bal+=CODES[c];save();msg(`+${money(CODES[c])} на баланс`)}
+const CHAIN=[[10,100],[30,250],[100,500]];
+const left=ms=>{const t=Math.ceil(ms/1000);return`${t/3600|0}:${String(t/60%60|0).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`};
+const chainCard=()=>{const[g,p]=CHAIN[S.st];return`<div class="card qc" style="--c:#e4ae39"><b>${S.cd?'Квест на кейси':`Відкрий ${g} кейсів`}</b><small${S.cd?` class="qt" data-t="${S.cd}"`:''}>${S.cd?'Знову через '+left(S.cd-Date.now()):`Етап ${S.st+1} з 3: ${+S.q.open||0} / ${g}`}</small><i>${S.cd?'✔':`+${p*mul()} очків`}</i></div>`};
+const questCard=([k,n,g,p])=>{const w=S.qc[k]>Date.now();return`<div class="card qc" style="--c:#5ee7ff"><b>${n}</b><small${w?` class="qt" data-t="${S.qc[k]}"`:''}>${w?'Знову через '+left(S.qc[k]-Date.now()):`${+S.q[k]||0} / ${g}`}</small><i>${w?'✔':`+${p*mul()} очків`}</i></div>`};
+const QUEST=[['big','Відкрий 3 кейси від $500',3,500],['up','Зроби 5 апгрейдів',5,250],['win','Виграй 3 апгрейди',3,400],['sell','Продай 15 скінів',15,150]];
+const need=l=>l<=10?100:l<=25?250:l<=40?350:l<=60?500:l<=75?650:l<=90?1000:1500;
+const prize=l=>l===100?1e5:50*l;
+const on=()=>false,mul=()=>1;
+function track(k,n){
+ if(k==='open'){if(!S.cd){S.q.open=(+S.q.open||0)+n;
+  while(!S.cd&&S.q.open>=CHAIN[S.st][0]){const[g,p]=CHAIN[S.st];S.q.open-=g;S.pts+=p*mul();msg(`Квест виконано: +${p*mul()} очків`);
+   if(++S.st===CHAIN.length){S.st=0;S.q.open=0;S.cd=Date.now()+54e5}}}}
+ else if(!(S.qc[k]>Date.now())){const[,,goal,pts]=QUEST.find(a=>a[0]===k);S.q[k]=(+S.q[k]||0)+n;if(S.q[k]>=goal){S.q[k]=0;S.qc[k]=Date.now()+54e5;S.pts+=pts*mul();msg(`Квест виконано: +${pts*mul()} очків`)}}
+ while(S.lvl<100&&S.pts>=need(S.lvl+1)){S.pts-=need(++S.lvl);S.bal+=prize(S.lvl);if(S.lvl%20===0)S.bc++;if(S.lvl%30===0)S.bc++;msg(`Рівень пассу ${S.lvl}: +${money(prize(S.lvl))}`)}
+ save()}
+function pots(){if(S.cd&&Date.now()>=S.cd){S.cd=0;S.st=0;S.q.open=0}
+ let done=0;document.querySelectorAll('.qt').forEach(e=>{const t=e.dataset.t-Date.now();if(t>0)e.textContent='Знову через '+left(t);else done=1});if(done&&view==='pass')passv();
+ }
+setInterval(pots,1000);
+function passv(){M.innerHTML=`<h2>Пасс: рівень ${S.lvl} з 100</h2><div class="xp"><i style="width:${S.lvl<100?S.pts/need(S.lvl+1)*100:100}%"></i></div><p>${S.lvl<100?`${S.pts} / ${need(S.lvl+1)} очків`:'Пасс пройдено'}</p>
+<div class="track" id="tk">${Array.from({length:100},(_,n)=>{const l=n+1,m=!(l%20),g=!(l%30);return`<div class="tier ${l<=S.lvl?'got':l===S.lvl+1?'now':''} ${m||g?'epic':''}"><span class="lv">${l}</span><div class="ico">${l===100?'👑':m||g?'🎁':l%10?'💵':'💎'}</div><b>${money(prize(l))}</b><small>${m||g?'бонусний кейс'+(m&&g?' ×2':''):''}</small><small>${l<=S.lvl?'✔ отримано':l===S.lvl+1?`${S.pts} / ${need(l)}`:`🔒 ${need(l)} очків`}</small></div>`}).join('')}</div>
+<div class="chips"><button onclick="$('#tk').scrollBy({left:-680,behavior:'smooth'})">◀ Назад</button><button onclick="$('#tk').scrollBy({left:680,behavior:'smooth'})">Вперед ▶</button></div>
+<h2>Квести (перезарядка 1 год 30 хв)</h2><div class="grid">${chainCard()}${QUEST.map(questCard).join('')}</div>`;
+ const t=$('#tk'),c=$('.tier.now');if(c)t.scrollLeft=c.offsetLeft-t.clientWidth/2+75;t.onwheel=e=>{t.scrollLeft+=e.deltaY;e.preventDefault()}}
+function cardsv(){M.innerHTML=`<h2>Колоди карт</h2><div class="grid">${decks.map((d,i)=>card(d.img,d.name,'Колода',d.price>=10000?'#e4ae39':d.price>=1500?'#d32ce6':'#5ee7ff',d.price,`tabindex="0" onclick="dk=${i};deckv()"`,'deck')).join('')}</div>`}
+function deckv(){const d=decks[dk];
+ M.innerHTML=`<div class="bar"><button onclick="if(!busy)cardsv()">Назад</button><h2>${d.name}</h2></div><div class="table">${[...Array(8)].map((_,i)=>`<div class="flip" onclick="flip(${i})"><div class="inner"><div class="face back"><span>☾</span><b>${d.name}</b></div><div class="face front"></div></div></div>`).join('')}</div>
+<div class="mid"><button class="go" onclick="flip(Math.random()*8|0)">Відкрити за ${money(d.price)}</button></div><h2>Що може випасти (шанс окупитися ${share(d)}%)</h2>${drops(d)}`;scrollTo(0,0)}
+function flip(i){if(busy)return;const d=decks[dk];
+ if(S.bal<d.price)return msg('Не вистачає грошей на цю колоду');if($('.flip.open'))deckv();
+ busy=true;S.bal-=d.price;const all=[...Array(8)].map(()=>pick(d).v),it={...all[i],u:++S.seq};S.inv.unshift(it);save();
+ const els=[...document.querySelectorAll('.flip')],show=(n,x,c)=>{els[n].querySelector('.front').innerHTML=ic(x).replace(' loading="lazy"','');els[n].classList.add('open',c)};
+ show(i,it,'mine');beep(520,.2);
+ setTimeout(()=>{all.forEach((x,n)=>n!==i&&show(n,x,'dim'));beep(it.p>=d.price?880:220,.3)},1100);
+ setTimeout(()=>{busy=false;result([it])},2500)}
+function prof(){const t=S.w+S.l;M.innerHTML=`<h2>Промокод</h2><div class="bar"><input id="code" placeholder="Введи код" onkeydown="if(event.key==='Enter')promo()"><button class="go" onclick="promo()">Активувати</button></div><h2>Переродження ⭐ ${S.rb} з 3</h2><div class="bar"><span>Удача зараз ×${luck()}</span>${S.rb<3?`<button class="go" onclick="rebirth()">За ${money(rbCost())}: удача ×${[1.07,1.14,1.25][S.rb]}</button>`:'<span>Максимум</span>'}</div><h2>Пошта</h2><div class="bar">${S.mail?'<span id="ms"></span>':`<input id="em" type="email" placeholder="твоя@пошта.com"><button onclick="sendCode()">Надіслати код</button><input id="vc" placeholder="Код з листа" maxlength="6"><button class="go" onclick="confirmCode()">Підтвердити</button>`}</div><h2>Статистика</h2><div class="grid">${[['Апгрейдів залетіло',S.w],['Апгрейдів не залетіло',S.l],['Середній шанс',t?(S.cs/t*100).toFixed(1)+'%':'0%'],['Кейсів відкрито',S.n],['Різних скінів отримано',`${Object.keys(S.got).length} з ${skins.length}`],['Максимум на балансі',money(S.max)]].map(([a,b])=>`<div class="card" style="--c:#7c5cff"><small>${a}</small><b class="big">${b}</b></div>`).join('')}</div>`;if(S.mail)$('#ms').textContent='✔ Підтверджено: '+S.mail}
+let T=null,hostP=null;
+const clean=a=>(Array.isArray(a)?a:[]).slice(0,30).filter(i=>i&&Object.hasOwn(byId,i.id)).map(i=>{const w=WEAR.some(x=>x[0]===i.w)?i.w:'',st=!!i.st,sv=!!i.sv,m=V.find(v=>v.id===i.id&&v.w===w&&!!v.st===st&&!!v.sv===sv),p=+i.p||0;return{u:+i.u||0,id:i.id,w,st,sv,f:+i.f||0,p:m&&(p<m.p*.7||p>m.p*1.4)?m.p:p}});
+const send=m=>{try{T.conn.send(m)}catch{}},offer=()=>S.inv.filter(i=>T.mine.includes(i.u)),total=a=>money(a.reduce((t,i)=>t+i.p,0));
+const tkey=()=>{const a=[...T.mine].sort(),b=T.theirs.map(i=>i.u).sort();return JSON.stringify(T.host?[a,b]:[b,a])};
+function tradev(){if(T)return room();M.innerHTML=`<h2>Трейди</h2><div class="two"><section class="box"><h2>Створити трейд</h2><button class="go" onclick="hostTrade()">Створити</button><p id="tcode">Ти отримаєш код для друга.</p></section><section class="box"><h2>Ввести код</h2><div class="bar mid"><input id="jc" maxlength="6" placeholder="Код трейду"><button class="go" onclick="joinTrade()">Увійти</button></div><p>Обидва гравці мають бути на сайті.</p></section></div>`}
+function hostTrade(){if(busy)return;if(!window.Peer)return msg('Трейди зараз недоступні');if(hostP)hostP.destroy();
+ const code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[rnd()*32|0]).join(''),p=hostP=new Peer('keisdrop-'+code);
+ p.on('open',()=>{const e=$('#tcode');if(e)e.innerHTML=`Твій код: <b class="code">${code}</b><br>Чекаю на гравця…`});
+ p.on('connection',c=>c.on('open',()=>{if(busy||!user)return c.close();hostP=null;startTrade(p,c,true)}));
+ p.on('error',()=>msg('Не вдалося створити трейд, спробуй ще раз'))}
+function joinTrade(){if(busy)return;if(!window.Peer)return msg('Трейди зараз недоступні');const code=$('#jc').value.trim().toUpperCase();if(code.length!==6)return msg('Код має 6 символів');
+ msg('Підключаюсь…');const p=new Peer();let done=0;
+ p.on('open',()=>{const c=p.connect('keisdrop-'+code,{reliable:true});c.on('open',()=>{done=1;if(busy||!user)return c.close();startTrade(p,c,false)})});
+ p.on('error',()=>{done=1;msg('Трейд з таким кодом не знайдено')});
+ setTimeout(()=>{if(!done){p.destroy();msg('Не вдалося підключитися')}},15000)}
+function startTrade(peer,conn,host){if(!S.aid){S.aid=Math.random().toString(36).slice(2);save()}D.close();
+ T={peer,conn,host,mine:[],theirs:[],ok:null,their:null,name:'…'};busy=true;view='trade';
+ conn.on('data',onData);conn.on('close',()=>{if(T&&T.conn===conn)endTrade('Партнер вийшов з трейду')});
+ send({t:'hi',name:users()[user].name,aid:S.aid});room()}
+function onData(m){if(!T||!m)return;
+ if(m.t==='hi'){if(m.aid===S.aid)return declineT();T.name=String(m.name).slice(0,20)}
+ else if(m.t==='offer'){T.theirs=clean(m.items);T.ok=T.their=null}
+ else if(m.t==='ok'){T.their=m.key;if(T.host&&T.ok===m.key&&m.key===tkey())return commit()}
+ else if(m.t==='commit'){if(T.ok===m.key&&m.key===tkey())finish();return}
+ else if(m.t==='no')return endTrade('Трейд відхилено');
+ room()}
+function pickT(u){if(!T||T.ok)return;const i=T.mine.indexOf(u);i<0?T.mine.push(u):T.mine.splice(i,1);T.their=null;send({t:'offer',items:offer()});room()}
+function acceptT(){if(!T)return;T.ok=tkey();send({t:'ok',key:T.ok});if(T.host&&T.their===T.ok)commit();else room()}
+function commit(){send({t:'commit',key:T.ok});finish()}
+function finish(){if(!T.mine.every(u=>S.inv.some(i=>i.u===u)))return endTrade('Трейд скасовано');
+ S.inv=S.inv.filter(i=>!T.mine.includes(i.u));S.inv.unshift(...T.theirs.map(i=>({...i,u:++S.seq})));S.tr++;save();endTrade('Трейд успішний ✔')}
+function declineT(){if(!T)return;send({t:'no'});endTrade('Трейд відхилено')}
+function endTrade(text){if(!T)return;const p=T.peer;T=null;busy=false;setTimeout(()=>{try{p.destroy()}catch{}},600);go('trade');msg(text)}
+function room(){if(!T)return;const mine=offer();
+ M.innerHTML=`<h2>Обмін з <span id="pn"></span></h2><div class="two"><section class="box"><h3>Ти віддаєш: ${total(mine)}</h3><div class="grid">${mine.map(i=>ic(i,`onclick="pickT(${i.u})"`,'sel')).join('')}</div></section><section class="box"><h3>Ти отримаєш: ${total(T.theirs)}</h3><div class="grid">${T.theirs.map(i=>ic(i)).join('')}</div></section></div>
+<div class="bar mid"><button class="go" onclick="acceptT()"${T.ok?' disabled':''}>${T.ok?'Чекаю партнера…':'Прийняти'}</button><button onclick="declineT()">Відхилити</button></div><p class="mid">${T.their?'Партнер прийняв ✔':''}</p>
+<h2>Твій інвентар: натисни, щоб додати</h2><div class="grid list">${S.inv.filter(i=>!T.mine.includes(i.u)).slice(0,200).map(i=>ic(i,`tabindex="0" onclick="pickT(${i.u})"`)).join('')}</div>`;$('#pn').textContent=T.name}
+const rbCost=()=>[250000,500000,750000][S.rb];
+function rebirth(){if(busy||S.rb>=3)return;const c=rbCost();if(S.bal<c)return msg(`Треба ${money(c)} на балансі`);
+ if(!confirm(`Переродитися за ${money(c)}? Удача зросте, інвентар і пасс залишаться.`))return;S.bal-=c;S.rb++;save();prof();msg(`⭐ Переродження ${S.rb}: удача ×${luck()}`)}
+const users=()=>JSON.parse(ls('kd_users')||'{}');
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function login(create){
+ const name=$('#an').value.trim(),pw=$('#ap').value,k=name.toLowerCase(),U=users(),has=Object.hasOwn(U,k),err=t=>$('#ae').textContent=t;
+ if(name.length<3||pw.length<4)return err('Ім’я від 3 символів, пароль від 4');
+ if(create){
+  if(has)return err('Таке ім’я вже є');
+  const first=!Object.keys(U).length,salt=Math.random().toString(36).slice(2);
+  U[k]={name,salt,h:await sha(salt+pw)};ls('kd_users',JSON.stringify(U));
+  if(first&&ls('keisdrop'))ls('kd_save_'+k,ls('keisdrop'));
+ }else if(!has||U[k].h!==await sha(U[k].salt+pw))return err('Неправильне ім’я або пароль');
+ $('#ap').value='';err('');enter(k)}
+function enter(k){
+ user=k;ls('kd_user',k);S=fresh();try{Object.assign(S,JSON.parse(ls('kd_save_'+k)||'{}'))}catch{}
+ S.bc+=(+S.pm||0)+(+S.pl||0)+(+S.p5||0);S.pm=S.pl=S.p5=0;picked.clear();target=null;$('#me').textContent='👤 '+users()[k].name;$('#auth').hidden=true;save();if(skins)go('cases')}
+function account(){if(busy||!user||!skins)return;
+ D.innerHTML=`<h2 id="un"></h2><p>Прогрес зберігається в цьому браузері.</p><div class="bar mid"><button onclick="backup()">Зберегти у файл</button><button onclick="$('#fi').click()">Відновити з файлу</button><input id="fi" type="file" accept=".json" hidden onchange="restore(this.files[0])"><button onclick="logout()">Вийти з акаунта</button><button onclick="D.close()">Закрити</button></div>`;
+ $('#un').textContent=users()[user].name;D.showModal()}
+function logout(){if(hostP){hostP.destroy();hostP=null}user=null;try{localStorage.removeItem('kd_user')}catch{}D.close();$('#auth').hidden=false}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='keisdrop-save.json';a.click()}
+async function restore(f){if(!f)return;
+ try{const d=JSON.parse(await f.text());if(d.v!==2||!Array.isArray(d.inv)||!isFinite(d.bal))throw 0;if((+d.tr||0)<S.tr){D.close();return msg('Файл збережений до останнього трейду')}
+  const inv=d.inv.filter(i=>Object.hasOwn(byId,i.id)).map((i,n)=>({u:n+1,id:i.id,w:WEAR.some(w=>w[0]===i.w)?i.w:'',f:+i.f||0,st:!!i.st,sv:!!i.sv,p:+i.p||0}));
+  const num={};for(const k of ['n','w','l','cs','max','pts','lvl','pm','pl','um','ul','st','cd','p5','bc','rb'])num[k]=+d[k]||0;S={...fresh(),...num,bal:+d.bal,inv,seq:inv.length,got:Object(d.got),codes:{...Object(d.codes),...S.codes},qc:S.qc,cd:Math.max(S.cd,num.cd),mail:S.mail,rig:S.rig,kd:S.kd,tr:S.tr,rb:Math.max(S.rb,num.rb)};picked.clear();target=null;save();D.close();go('inv');msg('Прогрес відновлено')
+ }catch{D.close();msg('Це не файл збереження')}}
+{const k=ls('kd_user');if(k&&Object.hasOwn(users(),k))enter(k);else $('#auth').hidden=false}
+Promise.all(['skins','crates','stickers','agents','keychains'].map((f,i)=>{const p=fetch(API+f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()});return i>1?p.catch(()=>[]):p})).then(init).catch(e=>{console.error(e);M.innerHTML='<h2>Не вдалося завантажити скіни</h2><p>Перевір інтернет, скачай цей файл і відкрий його у Chrome, Edge або Firefox.</p>'});
+</script>
+</body>
+</html>
